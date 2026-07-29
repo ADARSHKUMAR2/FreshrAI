@@ -9,6 +9,8 @@ from services.auth.config.db import connect_db, disconnect_db
 from services.auth.config.firebase import initialize_firebase
 from shared.redis_client import get_redis_client, close_redis_client
 
+from services.auth.routes.routes import router as auth_router
+
 load_dotenv()
 
 @asynccontextmanager
@@ -29,7 +31,17 @@ PORT = int(os.getenv("PORT", 8001))
 
 @app.get("/")
 async def root():
-    return {"message": "Hello from Auth-service"}
+    return {
+        "message": "Auth Service API",
+        "version": "1.0.0",
+        "endpoints": {
+            "login": "POST /api/login",
+            "logout": "POST /api/logout",
+            "me": "GET /api/me",
+            "validate": "GET /api/session/validate",
+            "docs": "/docs"
+        }
+    }
 
 @app.get("/health")
 async def health():
@@ -37,7 +49,8 @@ async def health():
     redis_healthy = await health_check()
     return {
         "status": "ok" if redis_healthy else "degraded",
-        "redis": "connected" if redis_healthy else "disconnected"
+        "redis": "connected" if redis_healthy else "disconnected",
+        "service" : "auth"
     }
 
 if __name__ == "__main__":

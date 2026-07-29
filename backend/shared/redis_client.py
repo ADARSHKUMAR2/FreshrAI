@@ -14,6 +14,7 @@ load_dotenv()
 # Global Redis client instance
 _redis_client: Optional[redis.Redis] = None
 
+# Connect to Redis
 async def get_redis_client() -> redis.Redis:
     """
     Get or create Redis client (singleton pattern)
@@ -49,6 +50,7 @@ async def get_redis_client() -> redis.Redis:
     
     return _redis_client
 
+# Disconnect
 async def close_redis_client():
     """Close Redis connection gracefully"""
     global _redis_client
@@ -57,6 +59,7 @@ async def close_redis_client():
         _redis_client = None
         print("✅ Redis connection closed")
 
+# Check if alive
 async def health_check() -> bool:
     """Check if Redis is healthy"""
     try:
