@@ -3,7 +3,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from dotenv import load_dotenv
 import uvicorn
-from config.db import connect_db, disconnect_db  # ✅ Import here
+from config.db import connect_db, disconnect_db 
+from config.firebase import initialize_firebase
 
 load_dotenv()
 
@@ -12,6 +13,7 @@ load_dotenv()
 async def lifespan(app: FastAPI):
     # Startup
     print("🚀 Auth service starting up...")
+    initialize_firebase()
     await connect_db()  # ✅ Connect to MongoDB here
     yield
     # Shutdown

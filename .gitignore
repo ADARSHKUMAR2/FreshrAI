@@ -193,3 +193,6 @@ certs/
 *.temp
 .tmp/
 .temp/
+
+
+serviceAccountKey.json
