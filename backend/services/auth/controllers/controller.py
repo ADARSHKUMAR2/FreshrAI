@@ -1,31 +1,29 @@
-from fastapi import HTTPException, Header
-from config.firebase import verify_firebase_token, get_user_by_uid
+from fastapi import HTTPException, Header, Response
+from config.firebase import verify_firebase_token
+from shared.session_manager import session_manager  
 from models.user import User
 
-async def login_or_register(authorization: str = Header(...)):
+async def login_or_register(response: Response, authorization: str = Header(...)):
     """
-    Verify Firebase token and login/register user
-    
-    Header: Authorization: Bearer <firebase_token>
+    Verify Firebase token, login/register user, and create session
     """
     try:
-        # Extract token from "Bearer <token>"
+        # 1. Extract and validate token
         if not authorization.startswith("Bearer "):
             raise HTTPException(status_code=401, detail="Invalid authorization header")
         
         token = authorization.split("Bearer ")[1]
         
-        # Verify Firebase token
+        # 2. Verify Firebase token
         decoded_token = verify_firebase_token(token)
         firebase_uid = decoded_token['uid']
         email = decoded_token.get('email')
-        name = decoded_token.get('name', email.split('@')[0])
+        name = decoded_token.get('name', email.split('@')[0] if email else 'User')
         
-        # Check if user exists in MongoDB
+        # 3. Find or create user
         user = await User.find_one(User.firebase_uid == firebase_uid)
         
         if not user:
-            # Register new user
             user = User(
                 firebase_uid=firebase_uid,
                 name=name,
@@ -34,6 +32,26 @@ async def login_or_register(authorization: str = Header(...)):
             )
             await user.insert()
             print(f"✅ New user registered: {email}")
+        
+        # 4. Create session using shared session manager
+        session_data = {
+            "userId": str(user.id),
+            "firebaseUid": user.firebase_uid,
+            "email": user.email,
+            "name": user.name
+        }
+        
+        session_id = await session_manager.create_session(session_data)
+        
+        # 5. Set session cookie
+        response.set_cookie(
+            key="session",
+            value=session_id,
+            httponly=True,
+            secure=False,  # Set True in production
+            samesite="strict",
+            max_age=7 * 24 * 60 * 60  # 7 days
+        )
         
         return {
             "message": "Login successful",
@@ -48,4 +66,14 @@ async def login_or_register(authorization: str = Header(...)):
         
     except Exception as error:
         print(f"❌ Login error: {error}")
-        raise HTTPException(status_code=401, detail="Invalid token")
+        raise HTTPException(status_code=401, detail=str(error))
+
+async def logout(response: Response, session_id: str):
+    """Logout user and delete session"""
+    await session_manager.delete_session(session_id)
+    response.delete_cookie(key="session")
+    return {"message": "Logged out successfully"}
+
+async def get_session_user(session_id: str) -> dict:
+    """Get user data from session"""
+    return await session_manager.get_session(session_id)

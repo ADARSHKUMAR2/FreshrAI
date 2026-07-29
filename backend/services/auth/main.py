@@ -1,31 +1,30 @@
 import os
+import sys
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from dotenv import load_dotenv
 import uvicorn
-from config.db import connect_db, disconnect_db 
-from config.firebase import initialize_firebase
+
+from services.auth.config.db import connect_db, disconnect_db
+from services.auth.config.firebase import initialize_firebase
+from shared.redis_client import get_redis_client, close_redis_client
 
 load_dotenv()
 
-# Lifespan with DB connection
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup
     print("🚀 Auth service starting up...")
     initialize_firebase()
-    await connect_db()  # ✅ Connect to MongoDB here
+    await connect_db()
+    await get_redis_client()  
     yield
     # Shutdown
     print("🛑 Auth service shutting down...")
-    await disconnect_db()  # ✅ Disconnect here
+    await disconnect_db()
+    await close_redis_client() 
 
-app = FastAPI(
-    title="Auth Service",
-    version="1.0.0",
-    lifespan=lifespan  # ✅ Use lifespan
-)
-
+app = FastAPI(title="Auth Service", version="1.0.0", lifespan=lifespan)
 PORT = int(os.getenv("PORT", 8001))
 
 @app.get("/")
@@ -33,9 +32,13 @@ async def root():
     return {"message": "Hello from Auth-service"}
 
 @app.get("/health")
-async def health_check():
-    return {"status": "ok", "service": "auth"}
+async def health():
+    from shared.redis_client import health_check
+    redis_healthy = await health_check()
+    return {
+        "status": "ok" if redis_healthy else "degraded",
+        "redis": "connected" if redis_healthy else "disconnected"
+    }
 
 if __name__ == "__main__":
-    print(f"Auth-service started on {PORT}")
-    uvicorn.run("main:app", host="0.0.0.0", port=PORT, reload=True)
+    uvicorn.run("services.auth.main:app", host="0.0.0.0", port=PORT, reload=True)
