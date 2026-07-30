@@ -19,7 +19,7 @@ async def connect_db():
         
         await init_beanie(
             database=db, 
-            document_models=[User]  # ✅ Register User model with Beanie
+            document_models=[User]  
         )
         
         print("✅ DB connected and User model registered")

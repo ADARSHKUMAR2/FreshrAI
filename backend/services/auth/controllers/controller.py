@@ -97,7 +97,9 @@ async def login_or_register(login_data: LoginRequest ,
                 "firebase_uid": user.firebase_uid,
                 "name": user.name,
                 "email": user.email,
-                "interview_coin": user.interview_coin
+                "interview_coin": user.interview_coin,
+                "created_at": user.created_at.isoformat() if user.created_at else None,
+                "updated_at": user.updated_at.isoformat() if user.updated_at else None
             }
         }
         
