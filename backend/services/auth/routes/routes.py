@@ -7,23 +7,26 @@ from services.auth.controllers.controller import (
     logout,
     get_session_user
 )
+from services.auth.models.auth_model import LoginRequest
 
 router = APIRouter(prefix="/api", tags=["auth"])
 
 
 @router.post("/login")
-async def login(user_data: dict = Depends(login_or_register)):
+async def login(login_data: LoginRequest, response: Response):
     """
     Login or register user with Firebase token
     
-    Headers:
-        Authorization: Bearer <firebase_token>
+    Body:
+        {
+            "token": "<firebase_id_token>"
+        }
     
     Returns:
         - User data
         - Sets session cookie (httpOnly)
     """
-    return user_data
+    return await login_or_register(login_data, response)
 
 
 @router.post("/logout")

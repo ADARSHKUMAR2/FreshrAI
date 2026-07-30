@@ -2,22 +2,43 @@ from fastapi import HTTPException, Header, Response
 from services.auth.config.firebase import verify_firebase_token
 from shared.session_manager import session_manager
 from services.auth.models.user import User
+from services.auth.models.auth_model import LoginRequest
+from rich import print
 
 
-async def login_or_register(response: Response, authorization: str = Header(...)):
+async def login_or_register(login_data: LoginRequest , 
+                            response: Response):
     """
     Verify Firebase token, login/register user, and create session
+    Body: { "token": "<firebase_token>" }
     """
     try:
-        # 1. Extract and validate token
-        if not authorization.startswith("Bearer "):
-            raise HTTPException(status_code=401, detail="Invalid authorization header")
+        # 1. Get token from body
+        token = login_data.token
         
-        token = authorization.split("Bearer ")[1]
+        if not token:
+            raise HTTPException(status_code=401, detail="Token is required")
         
         # 2. Verify Firebase token
         decoded_token = verify_firebase_token(token)
-        firebase_uid = decoded_token['uid']
+
+        print(f"🔍 Full decoded token: {decoded_token}")
+        print(f"🔍 Token keys: {list(decoded_token.keys())}")
+        print(f"🔍 Token type: {type(decoded_token)}")
+
+        firebase_uid = (
+            decoded_token.get('uid') or 
+            decoded_token.get('user_id') or 
+            decoded_token.get('sub')
+        )
+        
+        if not firebase_uid:
+            # Debug: print what keys are actually in the token
+            print(f"🔍 Decoded token keys: {decoded_token.keys()}")
+            raise HTTPException(
+                status_code=401, 
+                detail="Firebase UID not found in token"
+            )
         email = decoded_token.get('email')
         name = decoded_token.get('name', email.split('@')[0] if email else 'User')
         
@@ -71,6 +92,14 @@ async def login_or_register(response: Response, authorization: str = Header(...)
     except HTTPException:
         # Re-raise HTTP exceptions as-is
         raise
+    except KeyError as e:
+        # ✅ Better error handling for missing keys
+        print(f"❌ KeyError: {e}")
+        print(f"🔍 Available keys: {decoded_token.keys() if 'decoded_token' in locals() else 'No token'}")
+        raise HTTPException(
+            status_code=401,
+            detail=f"Missing required field in token: {str(e)}"
+        )
     except Exception as error:
         print(f"❌ Login error: {error}")
         raise HTTPException(

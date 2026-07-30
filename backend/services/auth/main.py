@@ -27,6 +27,9 @@ async def lifespan(app: FastAPI):
     await close_redis_client() 
 
 app = FastAPI(title="Auth Service", version="1.0.0", lifespan=lifespan)
+
+app.include_router(auth_router)
+
 PORT = int(os.getenv("PORT", 8001))
 
 @app.get("/")

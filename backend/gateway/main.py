@@ -2,7 +2,9 @@ import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends
 from dotenv import load_dotenv
-from utils.proxy import register_proxy, register_proxy_with_header
+# Can import directly from package
+from gateway.utils import setup_cors, register_proxy, register_proxy_with_header
+
 import uvicorn
 
 load_dotenv()
@@ -26,6 +28,8 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan  # ✅ Modern approach
 )
+
+setup_cors(app)
 
 PORT = int(os.getenv("PORT", 8000))
 

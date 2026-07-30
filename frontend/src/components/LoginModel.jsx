@@ -4,13 +4,24 @@ import { motion } from "motion/react"
 import { FcGoogle } from "react-icons/fc"
 import { auth, provider } from '../utils/firebase'
 import { signInWithPopup } from "firebase/auth";
+import api from '../utils/axios'
 
 function LoginModel({ onClose }) {
 
     const handleGoogleAuth = async () => {
         try {
             const result = await signInWithPopup(auth, provider);
-            console.log(result);
+            const token = await result.user.getIdToken();
+
+            console.log('🔑 Firebase token:', token.substring(0, 50) + '...');  // Log first 50 chars
+
+            const response = await api.post("/auth/api/login",
+                { token })
+
+            onClose()
+
+            console.log(response.data);
+
         }
         catch (error) {
             console.log(error);
