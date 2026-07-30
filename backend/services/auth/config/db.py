@@ -1,7 +1,7 @@
 import os
 from pymongo import AsyncMongoClient
 from beanie import init_beanie
-# from models.user import User
+from services.auth.models.user import User
 
 # Store client at module level for cleanup
 _client: AsyncMongoClient = None
@@ -19,10 +19,10 @@ async def connect_db():
         
         await init_beanie(
             database=db, 
-            document_models=[]
+            document_models=[User]  # ✅ Register User model with Beanie
         )
         
-        print("✅ DB connected")
+        print("✅ DB connected and User model registered")
         
     except Exception as error:
         print(f"❌ DB error: {error}")

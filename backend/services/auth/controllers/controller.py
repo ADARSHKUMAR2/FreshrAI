@@ -32,6 +32,9 @@ async def login_or_register(login_data: LoginRequest ,
             decoded_token.get('sub')
         )
         
+        print(f"🔍 Extracted firebase_uid: {firebase_uid}")
+        print(f"🔍 firebase_uid type: {type(firebase_uid)}")
+        
         if not firebase_uid:
             # Debug: print what keys are actually in the token
             print(f"🔍 Decoded token keys: {decoded_token.keys()}")
@@ -42,18 +45,27 @@ async def login_or_register(login_data: LoginRequest ,
         email = decoded_token.get('email')
         name = decoded_token.get('name', email.split('@')[0] if email else 'User')
         
+        print(f"🔍 Creating/finding user with firebase_uid={firebase_uid}, email={email}, name={name}")
+        
         # 3. Find or create user
         user = await User.find_one(User.firebase_uid == firebase_uid)
         
         if not user:
-            user = User(
-                firebase_uid=firebase_uid,
-                name=name,
-                email=email,
-                interview_coin=150
-            )
-            await user.insert()
-            print(f"✅ New user registered: {email}")
+            print(f"🔍 User not found, creating new user...")
+            try:
+                user = User(
+                    firebase_uid=firebase_uid,
+                    name=name,
+                    email=email,
+                    interview_coin=150
+                )
+                print(f"🔍 User object created: {user}")
+                await user.insert()
+                print(f"✅ New user registered: {email}")
+            except Exception as user_error:
+                print(f"❌ Error creating user: {user_error}")
+                print(f"❌ Error type: {type(user_error)}")
+                raise
         
         # 4. Create session with all user data
         session_data = {
@@ -72,7 +84,7 @@ async def login_or_register(login_data: LoginRequest ,
             value=session_id,
             httponly=True,
             secure=False,  # Set True in production with HTTPS
-            samesite="strict",
+            samesite="lax",  # Changed from strict to lax for better compatibility
             max_age=7 * 24 * 60 * 60  # 7 days
         )
         
