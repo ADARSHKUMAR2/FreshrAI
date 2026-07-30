@@ -1,9 +1,37 @@
-import React from 'react'
+import React, { useState } from 'react'
+import Sidebar from '../components/Sidebar'
+import { useNavigate } from 'react-router-dom'
+import api from '../utils/axios'
 
 function Dashboard({ user, setUser }) {
+    const [sidebarOpen, setSidebarOpen] = useState(true)
+    const [moblieOpen, setMoblieOpen] = useState(false)
+    const navigate = useNavigate()
+
+    const handleLogout = async () => {
+        try {
+            const response = await api.get("/auth/api/logout")
+
+            if (response.data.success) {
+                setUser(null)
+                navigate("/")
+            }
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
     return (
-        <div className='text-green-700 text-3xl'>
-            Dashbaord - {user.name} ,  {user.email}
+        <div className='bg-white min-h-screen text-[#0A0A0A] font-sans flex'>
+            <Sidebar
+                user={user}
+                onNewInterview={() => navigate("/interview")}
+                onLogout={handleLogout}
+                sidebarOpen={sidebarOpen}
+                setSidebarOpen={setSidebarOpen}
+                moblieOpen={moblieOpen}
+                setMoblieOpen={setMoblieOpen}
+            />
         </div>
     )
 }
