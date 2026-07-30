@@ -6,18 +6,17 @@ import { auth, provider } from '../utils/firebase'
 import { signInWithPopup } from "firebase/auth";
 import api from '../utils/axios'
 
-function LoginModel({ onClose }) {
+function LoginModel({ onClose, setUser }) {
 
     const handleGoogleAuth = async () => {
         try {
             const result = await signInWithPopup(auth, provider);
             const token = await result.user.getIdToken();
 
-            console.log('🔑 Firebase token:', token.substring(0, 50) + '...');  // Log first 50 chars
-
             const response = await api.post("/auth/api/login",
                 { token })
 
+            setUser(response?.data?.user)
             onClose()
 
             console.log(response.data);
