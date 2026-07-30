@@ -1,7 +1,7 @@
 import React from 'react'
 import { motion } from "motion/react"
 import { GiArtificialHive, GiTwoCoins } from "react-icons/gi"
-import { FiSidebar, FiPlus, FiFileText, FiStar, FiMap } from "react-icons/fi"
+import { FiSidebar, FiPlus, FiFileText, FiStar, FiMap, FiLogOut } from "react-icons/fi"
 import { AnimatePresence } from "framer-motion"
 import { Navigate, useNavigate } from 'react-router-dom'
 import { FaCirclePlus } from "react-icons/fa6"
@@ -34,6 +34,7 @@ function Sidebar({
     setMobileOpen
 }) {
     const navigate = useNavigate()
+    const avatar = user?.name ? user?.name.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2) : ""
 
     const inner = (
         <div className='flex flex-col h-full'>
@@ -168,6 +169,54 @@ function Sidebar({
                         </motion.div>
                     )}
                 </AnimatePresence>
+
+                {/* User Details */}
+                <div className={`flex items-center gap-2 ${sidebarOpen ? "" : "justify-center"}`}>
+                    <div className='w-7 h-7 rounded-full bg-[#000000] flex items-center justify-center shrink-0'>
+                        <span className='text-white font-bold text-[10px]'>
+                            {avatar}
+                        </span>
+                    </div>
+
+
+                    <AnimatePresence>
+                        {sidebarOpen && (
+                            <motion.div initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                className="flex-1 min-w-0"
+                            >
+                                <p className="text-[#0A0A0A] text-[11px] font-semibold truncate">
+                                    {user?.name ?? "User"}
+                                </p>
+                                <p className="text-black/80 text-[9px] truncate">
+                                    {user?.email ?? "user@email.com"}
+                                </p>
+                            </motion.div>
+
+
+
+                        )}
+                    </AnimatePresence>
+
+                    {/* Logout */}
+                    <AnimatePresence>
+                        {sidebarOpen && (
+                            <motion.button
+                                onClick={onLogout}
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0 }}
+                                whileHover={{ scale: 1.15 }}
+                                className='text-black/30 hover:text-[#0A0A0A] transition-colors ml-auto'
+                            >
+                                <FiLogOut size={13} />
+                            </motion.button>
+                        )}
+                    </AnimatePresence>
+
+
+                </div>
 
             </div>
 
