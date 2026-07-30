@@ -10,12 +10,12 @@ function Dashboard({ user, setUser }) {
 
     const handleLogout = async () => {
         try {
-            const response = await api.get("/auth/api/logout")
+            const response = await api.post("/auth/api/logout")
 
-            if (response.data.success) {
-                setUser(null)
-                navigate("/")
-            }
+            // if (response.data.success) {
+            setUser(null)
+            navigate("/")
+            // }
         } catch (error) {
             console.log(error);
         }

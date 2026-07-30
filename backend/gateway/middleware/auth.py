@@ -17,37 +17,34 @@ async def is_auth(request: Request, session: Optional[str] = Cookie(None)):
     Raises:
         HTTPException: If unauthorized or session expired
     """
+
+    print(f"🔍 is_auth called")
+    print(f"🔍 Session cookie value: {session}")
+
     try:
         # 1. Check if session cookie exists
         session_id = session
         
         if not session_id:
-            raise HTTPException(
-                status_code=401, 
-                detail="Unauthorized"
-            )
+            print(f"❌ No session cookie found")
+            raise HTTPException(status_code=401, detail="Unauthorized")
         
-        # 2. Get session from Redis
+        print(f"🔍 Looking up session in Redis: session:{session_id}")
         redis_client = await get_redis_client()
         session_data = await redis_client.get(f"session:{session_id}")
         
+        print(f"🔍 Redis returned: {session_data}")
+        
         if not session_data:
-            raise HTTPException(
-                status_code=401,
-                detail="Session Expired"
-            )
+            print(f"❌ Session not found in Redis")
+            raise HTTPException(status_code=401, detail="Session Expired")
         
-        # 3. Parse session data and attach to request
         user = json.loads(session_data)
-        request.state.user = user
-        
+        print(f"✅ User authenticated: {user.get('email')}")
         return user
         
     except HTTPException:
-        # Re-raise HTTP exceptions
         raise
     except Exception as error:
-        raise HTTPException(
-            status_code=500,
-            detail=str(error)
-        )
+        print(f"❌ Unexpected error: {error}")
+        raise HTTPException(status_code=500, detail=str(error))

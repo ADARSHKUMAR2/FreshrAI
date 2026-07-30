@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from gateway.utils import setup_cors, register_proxy, register_proxy_with_header
 from gateway.routes import routes as user_routes
 import uvicorn
-from gateway.middleware.auth import is_auth
+from shared.redis_client import get_redis_client, close_redis_client
 
 load_dotenv()
 
@@ -15,9 +15,11 @@ load_dotenv()
 async def lifespan(app: FastAPI):
     # Startup
     print("🚀 Gateway starting up...")
+    await get_redis_client()
     yield  # Application runs here
     # Shutdown
     print("🛑 Gateway shutting down...")
+    await close_redis_client()
     if hasattr(app.state, "proxy_clients"):
         for client in app.state.proxy_clients:
             await client.aclose()
@@ -27,7 +29,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="API Gateway", 
     version="1.0.0",
-    lifespan=lifespan  # ✅ Modern approach
+    lifespan=lifespan  
 )
 
 setup_cors(app)
@@ -42,19 +44,6 @@ register_proxy(
     path_prefix="/auth", 
     target_url=os.getenv("AUTH_SERVICE_URL", "http://127.0.0.1:8001")
 )
-
-@app.get("/api/me")
-async def get_current_user(user: dict = Depends(is_auth)):
-    """Get current authenticated user"""
-    return {"user": user}
-
-@app.get("/api/profile")
-async def get_profile(user: dict = Depends(is_auth)):
-    """Protected profile endpoint"""
-    return {
-        "message": f"Hello {user['name']}", 
-        "user": user
-    }
 
 @app.get("/")
 async def root():
