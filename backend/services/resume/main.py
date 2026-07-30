@@ -7,9 +7,7 @@ import uvicorn
 
 from services.resume.config.db import connect_db, disconnect_db
 from shared.redis_client import get_redis_client, close_redis_client
-
-# from services.auth.routes.routes import router as auth_router
-
+from services.resume.routes.routes import router as resume_router  
 load_dotenv()
 
 @asynccontextmanager
@@ -27,7 +25,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Resume Service", version="1.0.0", lifespan=lifespan)
 
-# app.include_router(auth_router)
+app.include_router(resume_router)
 
 PORT = int(os.getenv("PORT", 8002))
 

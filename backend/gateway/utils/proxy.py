@@ -1,6 +1,8 @@
 import httpx
 from fastapi import FastAPI, Request, Response
 from fastapi.params import Depends
+from gateway.middleware.auth import is_auth
+ 
 
 # Configure generous timeouts for microservice communication
 PROXY_TIMEOUT = httpx.Timeout(60.0, connect=10.0)
@@ -87,8 +89,7 @@ def register_proxy_with_header(app: FastAPI, path_prefix: str, target_url: str, 
     # Import protect here to avoid circular imports
     if auth_dependency is None:
         try:
-            from middleware.auth import protect
-            auth_dependency = protect
+            auth_dependency = is_auth
         except ImportError:
             # Fallback if middleware doesn't exist yet
             async def dummy_auth():
