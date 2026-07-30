@@ -45,6 +45,12 @@ register_proxy(
     target_url=os.getenv("AUTH_SERVICE_URL", "http://127.0.0.1:8001")
 )
 
+register_proxy(
+    app, 
+    path_prefix="/resume", 
+    target_url=os.getenv("RESUME_SERVICE_URL", "http://127.0.0.1:8002")
+)
+
 @app.get("/")
 async def root():
     return {"message": "Hello from Gateway", "status": "healthy"}
