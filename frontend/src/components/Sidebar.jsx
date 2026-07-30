@@ -1,8 +1,28 @@
 import React from 'react'
 import { motion } from "motion/react"
-import { GiArtificialHive } from "react-icons/gi"
-import { FiSidebar, FiPlus } from "react-icons/fi"
+import { GiArtificialHive, GiTwoCoins } from "react-icons/gi"
+import { FiSidebar, FiPlus, FiFileText, FiStar, FiMap } from "react-icons/fi"
 import { AnimatePresence } from "framer-motion"
+import { Navigate, useNavigate } from 'react-router-dom'
+import { FaCirclePlus } from "react-icons/fa6"
+
+const NAV_ITEMS = [
+    {
+        icon: <FiFileText size={15} />,
+        label: "Resume Builder",
+        path: "/resume",
+    },
+    {
+        icon: <FiStar size={15} />,
+        label: "Resume Scorer",
+        path: "/scorer",
+    },
+    {
+        icon: <FiMap size={15} />,
+        label: "Roadmap Builder",
+        path: "/roadmap",
+    },
+];
 
 function Sidebar({
     user,
@@ -13,6 +33,8 @@ function Sidebar({
     mobileOpen,
     setMobileOpen
 }) {
+    const navigate = useNavigate()
+
     const inner = (
         <div className='flex flex-col h-full'>
             <div className={`px-3 h-[52px] border-b border-black/8 shrink-0 flex items-center ${sidebarOpen ? "justify-between" : "justify-center"}`}>
@@ -39,7 +61,7 @@ function Sidebar({
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.95 }}
                         onClick={() => setSidebarOpen(!sidebarOpen)}
-                        className='hidden md:flex text-black/30 hover:text-[#0A0A0A] transition-colors shrink-0'
+                        className='hidden md:flex text-black/30 hover:text-[#0A0A0A] transition-colors shrink-0 cursor-pointer'
                     >
                         <FiSidebar size={15} />
                     </motion.button>
@@ -49,7 +71,7 @@ function Sidebar({
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.95 }}
                         onClick={() => setMoblieOpen(!moblieOpen)}
-                        className='md:hidden text-black/30 hover:text-[#0A0A0A] transition-colors shrink-0'
+                        className='md:hidden text-black/30 hover:text-[#0A0A0A] transition-colors shrink-0 cursor-pointer'
                     >
                         <FiSidebar size={15} />
                     </motion.button>
@@ -60,7 +82,7 @@ function Sidebar({
                     onClick={onNewInterview}
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
-                    className={`w-full flex items-center gap-2 bg-[#000000] text-white font-semibold rounded-lg py-2 transition-all shadow-[0_4px_14px_rgba(0,0,0,0.25)] hover:bg-[#1a1a1a] ${sidebarOpen ? "px-2.5 " : "justify-center px-0"
+                    className={`w-full flex items-center gap-2 bg-[#000000] text-white font-semibold rounded-lg py-2 transition-all shadow-[0_4px_14px_rgba(0,0,0,0.25)] hover:bg-[#1a1a1a] cursor-pointer ${sidebarOpen ? "px-2.5 " : "justify-center px-0"
                         }`}
                 >
                     <FiPlus size={14} className='shrink-0' />
@@ -78,6 +100,75 @@ function Sidebar({
                         )}
                     </AnimatePresence>
                 </motion.button>
+            </div>
+
+            {/* Other Buttons */}
+
+            <AnimatePresence>
+                {sidebarOpen && (
+                    <motion.p
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.13 }}
+                        className='px-3 pt-2.5 pb-1 text-[10px] font-semibold uppercase tracking-widest text-black/30'
+                    >
+                        Agents
+                    </motion.p>
+                )}
+            </AnimatePresence>
+
+            <nav className='flex flex-col gap-0.5 px-2.5 flex-1'>
+                {NAV_ITEMS.map((nav, i) => (
+                    <motion.button key={i}
+                        onClick={() => {
+                            navigate(nav.path);
+                            setMobileOpen(false)
+                        }}
+                        whileHover={{ x: sidebarOpen ? 3 : 0 }}
+                        transition={{ duration: 0.13 }}
+                        className={`flex items-center gap-2.5 rounded-lg py-2 transition-all text-xs font-medium text-black/30 hover:bg-black/5 hover:text-[#0A0A0A] cursor-pointer ${sidebarOpen ? "px-2.5 " : "justify-center px-0"
+                            }`}
+                    >
+                        <span className='shrink-0'>{nav.icon}</span>
+
+                        {sidebarOpen &&
+                            <span className='whitespace-nowrap'>{nav.label}</span>
+                        }
+                    </motion.button>
+                ))}
+            </nav>
+
+            {/* Footer */}
+            {/* Coins */}
+            <div className='border-t border-black/8 p-2.5 shrink-0'>
+                <AnimatePresence>
+                    {sidebarOpen && (
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.13 }}
+                            onClick={() => navigate("/pricing")}
+                            className='group flex cursor-pointer items-center justify-between gap-2.5 rounded-lg border border-white/10 bg-[#000000]/90 backdrop-blur-2xl px-2.5 py-1.5 mb-2.5 transition-all hover:border-white/20 shadow-[0_8px_24px_rgba(0,0,0,0.2)]'
+                        >
+                            <div className='flex items-center gap-1.5'>
+                                <GiTwoCoins size={15} className='text-yellow-500 shrink-0' />
+
+                                <div className='flex flex-col'>
+                                    <span className='text-[9px] uppercase tracking-wider text-white/40 font-medium'>Interview Coins</span>
+                                    <span className='text-xs font-bold text-white'>{user?.interviewCoin}</span>
+                                </div>
+                            </div>
+
+                            <div className='flex items-center justify-center'>
+                                <FaCirclePlus size={16} className='text-white/70 transition-transform duration-200 group-hover:scale-110' />
+                            </div>
+
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
             </div>
 
         </div>
