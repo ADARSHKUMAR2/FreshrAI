@@ -4,8 +4,9 @@ from fastapi import FastAPI, Depends
 from dotenv import load_dotenv
 # Can import directly from package
 from gateway.utils import setup_cors, register_proxy, register_proxy_with_header
-
+from gateway.routes import routes as user_routes
 import uvicorn
+from gateway.middleware.auth import is_auth
 
 load_dotenv()
 
@@ -31,6 +32,8 @@ app = FastAPI(
 
 setup_cors(app)
 
+app.include_router(user_routes.router)
+
 PORT = int(os.getenv("PORT", 8000))
 
 # Register proxy routes
@@ -39,6 +42,19 @@ register_proxy(
     path_prefix="/auth", 
     target_url=os.getenv("AUTH_SERVICE_URL", "http://127.0.0.1:8001")
 )
+
+@app.get("/api/me")
+async def get_current_user(user: dict = Depends(is_auth)):
+    """Get current authenticated user"""
+    return {"user": user}
+
+@app.get("/api/profile")
+async def get_profile(user: dict = Depends(is_auth)):
+    """Protected profile endpoint"""
+    return {
+        "message": f"Hello {user['name']}", 
+        "user": user
+    }
 
 @app.get("/")
 async def root():
