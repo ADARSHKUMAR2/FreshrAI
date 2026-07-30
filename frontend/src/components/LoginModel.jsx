@@ -2,8 +2,21 @@ import React from 'react'
 import { FiX } from "react-icons/fi"
 import { motion } from "motion/react"
 import { FcGoogle } from "react-icons/fc"
+import { auth, provider } from '../utils/firebase'
+import { signInWithPopup } from "firebase/auth";
 
 function LoginModel({ onClose }) {
+
+    const handleGoogleAuth = async () => {
+        try {
+            const result = await signInWithPopup(auth, provider);
+            console.log(result);
+        }
+        catch (error) {
+            console.log(error);
+        }
+    }
+
     return (
         <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-md px-4'>
             <div className='relative w-full max-w-sm bg-[#0A0A0A]/80 backdrop-blur-2xl border border-white/10 rounded-2xl overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.25)]'>
@@ -31,6 +44,7 @@ function LoginModel({ onClose }) {
 
                     <div className='mt-7'>
                         <motion.button
+                            onClick={handleGoogleAuth}
                             whileHover={{ scale: 1.04 }}
                             whileTap={{ scale: 0.97 }}
                             className='w-full flex items-center justify-center gap-3 py-3 rounded-xl border border-white/15 bg-white/10 backdrop-blur-md hover:border-white/25 hover:bg-white/[0.14] shadow-inner transition-all'
@@ -57,5 +71,6 @@ function LoginModel({ onClose }) {
         </div>
     )
 }
+
 
 export default LoginModel
