@@ -18,7 +18,7 @@ async def upload_resume_endpoint(
     """
     return await upload_resume(file, x_user_id)
 
-@router.get("/")
+@router.get("/getResume")
 async def get_resume_endpoint(x_user_id: str = Header(...)):
     """Get user's resume with cache-first strategy"""
     return await get_resume(x_user_id)

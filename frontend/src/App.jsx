@@ -6,10 +6,14 @@ import { useState, useEffect } from 'react'
 import { getCurrentUser } from './apis/user.api'
 import { Navigate } from 'react-router-dom'
 import Scorer from './pages/Scorer'
+import { useDispatch } from 'react-redux'
+import { setResume } from './redux/resumeSlice'
+import { getResume } from './apis/resume.api'
 
 function App() {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
+    const dispatch = useDispatch()
 
     useEffect(() => {
         const getUser = async () => {
@@ -18,6 +22,16 @@ function App() {
             setLoading(false);
         }
         getUser()
+    }, [])
+
+    useEffect(() => {
+        const getResumeData = async () => {
+            const result = await getResume();
+            console.log(result)
+            dispatch(setResume(result?.data))
+
+        }
+        getResumeData()
     }, [])
 
     if (loading) {
