@@ -9,6 +9,7 @@ import Scorer from './pages/Scorer'
 import { useDispatch } from 'react-redux'
 import { setResume } from './redux/resumeSlice'
 import { getResume } from './apis/resume.api'
+import ResumeBuilder from './pages/ResumeBuilder'
 
 function App() {
     const [user, setUser] = useState(null);
@@ -54,6 +55,10 @@ function App() {
                 } />
 
                 <Route path="/scorer" element={user ? <Scorer user={user} setUser={setUser} /> :
+                    <Navigate to="/" replace />
+                } />
+
+                <Route path="/resume" element={user ? <ResumeBuilder user={user} setUser={setUser} /> :
                     <Navigate to="/" replace />
                 } />
             </Routes>

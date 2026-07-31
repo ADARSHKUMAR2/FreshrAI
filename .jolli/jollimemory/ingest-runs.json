@@ -1,17 +1,5 @@
 [
 	{
-		"startedAt": "2026-07-29T16:39:54.815Z",
-		"durationMs": 0,
-		"triggeredBy": "post-commit",
-		"outcome": "CREDENTIAL_MISSING",
-		"batches": 0,
-		"ingested": 0,
-		"touchedSlugs": 0,
-		"routeCalls": 0,
-		"reconcileCalls": 0,
-		"topicFailures": []
-	},
-	{
 		"startedAt": "2026-07-29T17:43:30.045Z",
 		"durationMs": 0,
 		"triggeredBy": "post-commit",
@@ -229,6 +217,18 @@
 	},
 	{
 		"startedAt": "2026-07-31T08:26:40.771Z",
+		"durationMs": 0,
+		"triggeredBy": "post-commit",
+		"outcome": "CREDENTIAL_MISSING",
+		"batches": 0,
+		"ingested": 0,
+		"touchedSlugs": 0,
+		"routeCalls": 0,
+		"reconcileCalls": 0,
+		"topicFailures": []
+	},
+	{
+		"startedAt": "2026-07-31T09:20:07.277Z",
 		"durationMs": 0,
 		"triggeredBy": "post-commit",
 		"outcome": "CREDENTIAL_MISSING",
