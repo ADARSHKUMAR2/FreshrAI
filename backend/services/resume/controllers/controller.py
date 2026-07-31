@@ -41,7 +41,7 @@ async def upload_resume(file: UploadFile = File(...),
             await resume.insert()
 
         # 8. Cache logic
-        resume_dict = resume.model_dump()
+        resume_dict = resume.model_dump(mode="json")
         await resume_cache.set_cached_resume(x_user_id, resume_dict)
         
         
@@ -77,7 +77,7 @@ async def get_resume(x_user_id: str = Header(...)):
         if not resume:
             raise HTTPException(status_code=404, detail="Resume not found")
         
-        resume_dict = resume.model_dump()
+        resume_dict = resume.model_dump(mode="json")
         
         # 3. Store in cache for next time
         await resume_cache.set_cached_resume(x_user_id, resume_dict)

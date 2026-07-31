@@ -7,6 +7,7 @@ from gateway.utils import setup_cors, register_proxy, register_proxy_with_header
 from gateway.routes import routes as user_routes
 import uvicorn
 from shared.redis_client import get_redis_client, close_redis_client
+from shared.exception_handlers import register_exception_handlers
 
 load_dotenv()
 
@@ -37,6 +38,8 @@ setup_cors(app)
 app.include_router(user_routes.router)
 
 PORT = int(os.getenv("PORT", 8000))
+
+register_exception_handlers(app, service_name="Gateway")
 
 # Register proxy routes
 register_proxy(

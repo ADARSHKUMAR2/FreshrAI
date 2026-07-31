@@ -10,6 +10,7 @@ from services.auth.config.firebase import initialize_firebase
 from shared.redis_client import get_redis_client, close_redis_client
 
 from services.auth.routes.routes import router as auth_router
+from shared.exception_handlers import register_exception_handlers
 
 load_dotenv()
 
@@ -31,6 +32,8 @@ app = FastAPI(title="Auth Service", version="1.0.0", lifespan=lifespan)
 app.include_router(auth_router)
 
 PORT = int(os.getenv("PORT", 8001))
+
+register_exception_handlers(app, service_name="Auth")
 
 @app.get("/")
 async def root():

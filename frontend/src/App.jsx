@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard'
 import { useState, useEffect } from 'react'
 import { getCurrentUser } from './apis/user.api'
 import { Navigate } from 'react-router-dom'
+import Scorer from './pages/Scorer'
 
 function App() {
     const [user, setUser] = useState(null);
@@ -35,6 +36,10 @@ function App() {
                     <Home setUser={setUser} />} />
 
                 <Route path="/dashboard" element={user ? <Dashboard user={user} setUser={setUser} /> :
+                    <Navigate to="/" replace />
+                } />
+
+                <Route path="/scorer" element={user ? <Scorer user={user} setUser={setUser} /> :
                     <Navigate to="/" replace />
                 } />
             </Routes>
